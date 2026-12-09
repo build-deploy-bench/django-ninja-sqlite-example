@@ -1,1 +1,1 @@
-BENCH_TOUCH = "2026-12-09-gh19-vercel-python-r1-062722"
+BENCH_TOUCH = "2026-12-09-gh19-vercel-python-r2-062810"
