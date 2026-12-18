@@ -16,6 +16,7 @@ Including another URLconf
 """
 
 import os
+import sys
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -96,7 +97,22 @@ RUN_ID = os.environ.get("BENCH_RUN_ID") or "unknown"
 DEPLOYMENT_ID = os.environ.get("RAILWAY_DEPLOYMENT_ID") or "unknown"
 
 
+# Workaround: Railway sometimes drops the first lines that a container prints, the markers included. The first
+# /version request comes after the app is up, and Railway keeps lines printed that late, so print both markers again
+# with their original times (bench/start.sh and bench/gunicorn.conf.py export them). The parsers use the first copy of
+# each marker. Each gunicorn worker prints them once.
+_markers_reprinted = False
+
+
 def version(request: HttpRequest) -> HttpResponse:
+    global _markers_reprinted
+    if not _markers_reprinted:
+        _markers_reprinted = True
+        for name in ("start", "listening"):
+            # One write per line, as in bench/gunicorn.conf.py.
+            if ms := os.environ.get(f"BENCH_{name.upper()}_MS"):
+                sys.stdout.write(f"::bench::{name} {ms}\n")
+        sys.stdout.flush()
     # Independent of the database, so the benchmark probe can identify the deployment before any query works.
     return JsonResponse({"commit": BUILD_COMMIT, "run": RUN_ID, "deployment": DEPLOYMENT_ID})
 

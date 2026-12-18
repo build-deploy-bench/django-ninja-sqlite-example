@@ -9,6 +9,8 @@ mark() {
   now="$(date +%s%3N)"
   case "$now" in *[!0-9]*) now="$(date +%s)000" ;; esac
   printf '::bench::%s %s\n' "$1" "$now"
+  # The app prints the marker again on its first /version request (config/urls.py).
+  [ "$1" != start ] || export BENCH_START_MS="$now"
 }
 
 mark start
