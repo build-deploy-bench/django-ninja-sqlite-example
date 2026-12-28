@@ -1,1 +1,1 @@
-BENCH_TOUCH = "2026-12-28-gh34-fly-python-r2-062447"
+BENCH_TOUCH = "2026-12-28-gh34-fly-python-r3-062534"
